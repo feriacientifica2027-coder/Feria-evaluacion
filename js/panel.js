@@ -1,447 +1,198 @@
 
 /***************************************************************
  * FERIA CIENTÍFICA 2027
- * INSTITUTO BENIGNO JIMÉNEZ GARAY
- *
- * PANEL PRINCIPAL
- * Frontend - Feria-evaluacion
- *
- * Funciones:
- * - Verificar sesión
- * - Mostrar usuario
- * - Gestionar navegación
- * - Cerrar sesión
- * - Gestionar secciones del panel
- * - Preparar conexión con backend
+ * PANEL PRINCIPAL - INTEGRACIÓN
+ * Archivo: js/panel.js
  ***************************************************************/
 
-window.EVAL_PANEL = (() => {
-
+(() => {
   "use strict";
 
-  const AUTH = window.EVAL_AUTH;
-  const API = window.EVAL_API;
+  const PANEL = {
+    inicializado: false,
+    seccionActual: "inicio",
+    usuario: null,
 
-  /* ============================================================
-     ESTADO
-  ============================================================ */
+    iniciar() {
+      if (this.inicializado) return;
+      this.inicializado = true;
 
-  let usuarioActual = null;
-  let seccionActual = "inicio";
-  let inicializado = false;
+      this.conectarNavegacion();
+      this.conectarEventos();
+      this.verificarAcceso();
+    },
 
-  /* ============================================================
-     UTILIDADES
-  ============================================================ */
+    async verificarAcceso() {
+      try {
+        if (!window.EVAL_AUTH) {
+          this.mensaje("No se encuentra el módulo de autenticación.", true);
+          return;
+        }
 
-  function elemento(selector) {
-    return document.querySelector(selector);
-  }
+        const token = EVAL_AUTH.obtenerToken();
 
-  function elementos(selector) {
-    return Array.from(document.querySelectorAll(selector));
-  }
+        if (!token) {
+          window.location.href = "login.html";
+          return;
+        }
 
-  function textoSeguro(valor) {
-    return String(valor ?? "").trim();
-  }
+        const respuesta = await EVAL_API.consultarSesion(token);
 
-  function mostrarMensaje(mensaje, tipo = "info") {
+        if (!respuesta || !respuesta.correcto ||
+            !respuesta.autenticado) {
+          EVAL_AUTH.eliminarToken();
+          window.location.href = "login.html";
+          return;
+        }
 
-    let contenedor = elemento("#panel-mensaje");
+        this.usuario = respuesta.usuario || {};
+        this.mostrarUsuario();
+        this.aplicarPermisos();
+        this.mostrarSeccion("inicio");
 
-    if (!contenedor) {
-
-      contenedor = document.createElement("div");
-      contenedor.id = "panel-mensaje";
-
-      const panel = elemento("main") || document.body;
-
-      panel.prepend(contenedor);
-
-    }
-
-    contenedor.textContent = mensaje;
-    contenedor.dataset.tipo = tipo;
-    contenedor.style.display = "block";
-
-  }
-
-  function ocultarMensaje() {
-
-    const contenedor = elemento("#panel-mensaje");
-
-    if (contenedor) {
-      contenedor.style.display = "none";
-    }
-
-  }
-
-  /* ============================================================
-     SESIÓN
-  ============================================================ */
-
-  async function verificarSesion() {
-
-    if (!AUTH || typeof AUTH.verificarSesion !== "function") {
-      redirigirLogin();
-      return false;
-    }
-
-    try {
-
-      const respuesta = await AUTH.verificarSesion();
-
-      if (
-        !respuesta ||
-        respuesta.correcto !== true ||
-        respuesta.autenticado !== true
-      ) {
-
-        redirigirLogin();
-        return false;
-
+      } catch (error) {
+        console.error("Error de sesión:", error);
+        this.mensaje("No fue posible verificar la sesión.", true);
       }
+    },
 
-      usuarioActual = respuesta.usuario || null;
+    mostrarUsuario() {
+      const u = this.usuario || {};
 
-      if (!usuarioActual) {
+      this.texto("usuario-nombre", u.nombre || "Usuario");
+      this.texto("usuario-correo", u.correo || "");
+      this.texto("usuario-rol", u.rol || "Sin rol");
+    },
 
-        redirigirLogin();
-        return false;
+    texto(id, valor) {
+      const elemento = document.getElementById(id);
+      if (elemento) elemento.textContent = valor;
+    },
 
-      }
+    aplicarPermisos() {
+      const rol = this.usuario?.rol || "";
 
-      mostrarUsuario(usuarioActual);
+      const permisos = {
+        evaluador: [
+          "inicio", "proyectos", "evaluaciones", "horario"
+        ],
+        evaluador_universal: [
+          "inicio", "proyectos", "horario", "asistencia",
+          "resultados"
+        ],
+        administrador_evaluacion: [
+          "inicio", "proyectos", "evaluaciones", "horario",
+          "asistencia", "administracion", "resultados"
+        ],
+        administrador_principal: [
+          "inicio", "proyectos", "evaluaciones", "horario",
+          "asistencia", "administracion", "resultados"
+        ]
+      };
 
-      return true;
+      const permitidas = permisos[rol] || ["inicio"];
 
-    } catch (error) {
+      document.querySelectorAll("[data-navegar]").forEach(el => {
+        const destino = el.dataset.navegar;
 
-      console.error("Error verificando sesión:", error);
+        el.hidden = !permitidas.includes(destino);
+      });
 
-      redirigirLogin();
+      document.querySelectorAll("[data-seccion-panel]").forEach(el => {
+        const destino = el.dataset.seccionPanel;
 
-      return false;
+        el.hidden = !permitidas.includes(destino);
+      });
+    },
 
-    }
+    conectarNavegacion() {
+      document.querySelectorAll("[data-navegar]").forEach(el => {
+        el.addEventListener("click", () => {
+          const destino = el.dataset.navegar;
+          this.mostrarSeccion(destino);
+        });
+      });
+    },
 
-  }
+    conectarEventos() {
+      document.addEventListener("eval:seccion-cambiada", event => {
+        const seccion = event.detail?.seccion;
+        if (seccion) this.cargarSeccion(seccion);
+      });
+    },
 
-  function redirigirLogin() {
-
-    if (typeof AUTH?.eliminarToken === "function") {
-      AUTH.eliminarToken();
-    }
-
-    window.location.replace("login.html");
-
-  }
-
-  /* ============================================================
-     USUARIO
-  ============================================================ */
-
-  function mostrarUsuario(usuario) {
-
-    if (!usuario) return;
-
-    const nombre =
-      usuario.nombre ||
-      usuario.displayName ||
-      usuario.email ||
-      "Usuario";
-
-    const correo =
-      usuario.email ||
-      "";
-
-    const rol =
-      usuario.rol ||
-      usuario.role ||
-      "Sin rol";
-
-    const nombreElementos = elementos(
-      "[data-usuario-nombre], #usuario-nombre"
-    );
-
-    const correoElementos = elementos(
-      "[data-usuario-correo], #usuario-correo"
-    );
-
-    const rolElementos = elementos(
-      "[data-usuario-rol], #usuario-rol"
-    );
-
-    nombreElementos.forEach(el => {
-      el.textContent = nombre;
-    });
-
-    correoElementos.forEach(el => {
-      el.textContent = correo;
-    });
-
-    rolElementos.forEach(el => {
-      el.textContent = rol;
-    });
-
-  }
-
-  /* ============================================================
-     NAVEGACIÓN
-  ============================================================ */
-
-  function cambiarSeccion(nombre) {
-
-    nombre = textoSeguro(nombre).toLowerCase();
-
-    if (!nombre) return;
-
-    ocultarMensaje();
-
-    seccionActual = nombre;
-
-    /*
-     * Secciones que utilizan data-seccion-panel.
-     */
-
-    elementos("[data-seccion-panel]").forEach(seccion => {
-
-      const activa =
-        seccion.dataset.seccionPanel.toLowerCase() === nombre;
-
-      seccion.hidden = !activa;
-
-      seccion.classList.toggle("activa", activa);
-
-    });
-
-    /*
-     * Navegación con data-navegar.
-     */
-
-    elementos("[data-navegar]").forEach(boton => {
-
-      const activa =
-        boton.dataset.navegar.toLowerCase() === nombre;
-
-      boton.classList.toggle("activa", activa);
-
-      boton.setAttribute(
-        "aria-current",
-        activa ? "page" : "false"
+    mostrarSeccion(nombre) {
+      const secciones = document.querySelectorAll(
+        "[data-seccion-panel]"
       );
 
-    });
+      let existe = false;
 
-    /*
-     * Compatibilidad con secciones por ID.
-     */
+      secciones.forEach(seccion => {
+        const activa = seccion.dataset.seccionPanel === nombre;
 
-    const seccionesCompatibles = [
-      "inicio",
-      "proyectos",
-      "evaluaciones",
-      "horario",
-      "asistencia",
-      "administracion",
-      "resultados"
-    ];
-
-    seccionesCompatibles.forEach(id => {
-
-      const seccion = document.getElementById(id);
-
-      if (
-        seccion &&
-        !seccion.hasAttribute("data-seccion-panel")
-      ) {
-
-        seccion.hidden = id !== nombre;
-
-      }
-
-    });
-
-    document.dispatchEvent(
-      new CustomEvent("eval:seccion-cambiada", {
-        detail: {
-          seccion: nombre
-        }
-      })
-    );
-
-  }
-
-  /* ============================================================
-     NAVEGACIÓN EVENTOS
-  ============================================================ */
-
-  function configurarNavegacion() {
-
-    elementos("[data-navegar]").forEach(boton => {
-
-      boton.addEventListener("click", event => {
-
-        event.preventDefault();
-
-        cambiarSeccion(
-          boton.dataset.navegar
-        );
-
+        seccion.hidden = !activa;
+        if (activa) existe = true;
       });
 
-    });
-
-    /*
-     * Compatibilidad con botones de navegación
-     * que utilizan data-seccion.
-     */
-
-    elementos("[data-seccion]").forEach(boton => {
-
-      boton.addEventListener("click", event => {
-
-        event.preventDefault();
-
-        cambiarSeccion(
-          boton.dataset.seccion
-        );
-
-      });
-
-    });
-
-  }
-
-  /* ============================================================
-     CERRAR SESIÓN
-  ============================================================ */
-
-  async function cerrarSesion() {
-
-    const botones = elementos(
-      "[data-cerrar-sesion], #cerrar-sesion"
-    );
-
-    botones.forEach(boton => {
-      boton.disabled = true;
-    });
-
-    try {
-
-      if (AUTH && typeof AUTH.cerrarSesion === "function") {
-        await AUTH.cerrarSesion();
-      } else if (API) {
-
-        const token = sessionStorage.getItem("eval_token");
-
-        if (token) {
-
-          await API.cerrarSesion(token);
-
-        }
-
-      }
-
-    } catch (error) {
-
-      console.error("Error cerrando sesión:", error);
-
-    } finally {
-
-      if (AUTH && typeof AUTH.eliminarToken === "function") {
-        AUTH.eliminarToken();
-      } else {
-        sessionStorage.removeItem("eval_token");
-      }
-
-      window.location.replace("login.html");
-
-    }
-
-  }
-
-  function configurarCerrarSesion() {
-
-    elementos("[data-cerrar-sesion], #cerrar-sesion")
-      .forEach(boton => {
-
-        boton.addEventListener("click", event => {
-
-          event.preventDefault();
-
-          cerrarSesion();
-
+      if (!existe) {
+        nombre = "inicio";
+        secciones.forEach(seccion => {
+          seccion.hidden = seccion.dataset.seccionPanel !== "inicio";
         });
+      }
 
+      this.seccionActual = nombre;
+
+      document.querySelectorAll("[data-navegar]").forEach(el => {
+        el.classList.toggle(
+          "activo",
+          el.dataset.navegar === nombre
+        );
       });
 
-  }
+      document.dispatchEvent(
+        new CustomEvent("eval:seccion-cambiada", {
+          detail: { seccion: nombre }
+        })
+      );
+    },
 
-  /* ============================================================
-     CARGA INICIAL
-  ============================================================ */
+    cargarSeccion(nombre) {
+      if (window.EVAL_CARGA) {
+        EVAL_CARGA.cargar(nombre);
+      }
+    },
 
-  async function iniciar() {
+    mensaje(texto, error = false) {
+      const elemento = document.getElementById("panel-mensaje");
 
-    if (inicializado) return;
+      if (elemento) {
+        elemento.textContent = texto;
+        elemento.hidden = false;
+        elemento.classList.toggle("error", error);
+      } else {
+        console.warn(texto);
+      }
+    },
 
-    inicializado = true;
-
-    mostrarMensaje(
-      "Verificando sesión...",
-      "info"
-    );
-
-    const autenticado = await verificarSesion();
-
-    if (!autenticado) return;
-
-    ocultarMensaje();
-
-    configurarNavegacion();
-
-    configurarCerrarSesion();
-
-    cambiarSeccion("inicio");
-
-    document.dispatchEvent(
-      new CustomEvent("eval:panel-iniciado", {
-        detail: {
-          usuario: usuarioActual
+    async cerrarSesion() {
+      try {
+        if (window.EVAL_AUTH) {
+          await EVAL_AUTH.cerrarSesion();
         }
-      })
-    );
+      } catch (error) {
+        console.error(error);
+      }
 
-  }
+      window.location.href = "login.html";
+    }
+  };
 
-  /* ============================================================
-     API PÚBLICA
-  ============================================================ */
+  window.EVAL_PANEL = PANEL;
 
-  return Object.freeze({
-
-    iniciar,
-    verificarSesion,
-    cambiarSeccion,
-    cerrarSesion,
-    mostrarUsuario,
-
-    obtenerUsuario: () => usuarioActual,
-
-    obtenerSeccion: () => seccionActual
-
+  document.addEventListener("DOMContentLoaded", () => {
+    PANEL.iniciar();
   });
 
 })();
-
-/* ==============================================================
-   ARRANQUE
-============================================================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-
-  window.EVAL_PANEL.iniciar();
-
-});
