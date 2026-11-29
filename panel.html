@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10243b">
+
+  <title>Panel | Feria Científica 2027</title>
+
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <style>
+    body {
+      min-height: 100vh;
+    }
+
+    .panel-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .panel-sidebar {
+      width: 260px;
+      background: var(--azul);
+      color: white;
+      padding: 25px 18px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .panel-marca {
+      padding: 10px 8px 25px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 22px;
+    }
+
+    .panel-marca h2 {
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .panel-marca p {
+      color: #cbd5e1;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .panel-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-nav button {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 14px;
+      text-align: left;
+      background: transparent;
+      color: white;
+      font-size: 14px;
+    }
+
+    .panel-nav button:hover,
+    .panel-nav button.activo {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .panel-sidebar-pie {
+      margin-top: auto;
+      padding-top: 25px;
+    }
+
+    .panel-sidebar-pie button {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      color: white;
+      background: transparent;
+    }
+
+    .panel-principal {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .panel-topbar {
+      background: white;
+      border-bottom: 1px solid var(--borde);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .panel-topbar h1 {
+      font-size: 21px;
+    }
+
+    .panel-usuario {
+      text-align: right;
+      font-size: 13px;
+      color: var(--texto-secundario);
+    }
+
+    .panel-contenido {
+      padding: 28px;
+    }
+
+    .panel-bienvenida {
+      margin-bottom: 28px;
+    }
+
+    .panel-bienvenida h2 {
+      font-size: 25px;
+      margin-bottom: 10px;
+    }
+
+    .panel-bienvenida p {
+      color: var(--texto-secundario);
+      line-height: 1.7;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .panel-modulo {
+      background: white;
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 25px;
+    }
+
+    .panel-modulo h3 {
+      font-size: 17px;
+      margin-bottom: 12px;
+    }
+
+    .panel-modulo p {
+      font-size: 14px;
+      color: var(--texto-secundario);
+      line-height: 1.7;
+    }
+
+    .panel-modulo .modulo-icono {
+      font-size: 27px;
+      margin-bottom: 15px;
+    }
+
+    .panel-placeholder {
+      margin-top: 18px;
+      padding: 10px 12px;
+      background: #edf3fb;
+      border-radius: 10px;
+      color: #365a80;
+      font-size: 12px;
+      display: inline-block;
+    }
+
+    .panel-alerta {
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 850px) {
+      .panel-layout {
+        flex-direction: column;
+      }
+
+      .panel-sidebar {
+        width: 100%;
+      }
+
+      .panel-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .panel-sidebar-pie {
+        margin-top: 20px;
+      }
+
+      .panel-topbar {
+        padding: 18px;
+      }
+
+      .panel-contenido {
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .panel-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .panel-usuario {
+        text-align: left;
+      }
+
+      .panel-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="panel-layout">
+
+    <!-- BARRA LATERAL -->
+
+    <aside class="panel-sidebar">
+
+      <div class="panel-marca">
+        <h2>🔬 Feria Científica</h2>
+        <p>Evaluación 2027</p>
+      </div>
+
+      <nav class="panel-nav" aria-label="Navegación del panel">
+
+        <button class="activo" type="button">
+          🏠 Inicio
+        </button>
+
+        <button type="button">
+          📁 Proyectos
+        </button>
+
+        <button type="button">
+          📝 Evaluaciones
+        </button>
+
+        <button type="button">
+          📅 Horarios
+        </button>
+
+        <button type="button">
+          👥 Asistencia
+        </button>
+
+        <button type="button">
+          ⚙️ Administración
+        </button>
+
+      </nav>
+
+      <div class="panel-sidebar-pie">
+        <button type="button" id="cerrarSesion">
+          Cerrar sesión
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="panel-principal">
+
+      <header class="panel-topbar">
+
+        <h1>Panel de control</h1>
+
+        <div class="panel-usuario">
+          <p id="nombreUsuario">Sesión no verificada</p>
+          <p id="rolUsuario">Esperando autenticación</p>
+        </div>
+
+      </header>
+
+      <main class="panel-contenido">
+
+        <div class="panel-alerta mensaje info" id="estadoPanel">
+          Verificando acceso...
+        </div>
+
+        <section class="panel-bienvenida">
+
+          <h2>Panel institucional</h2>
+
+          <p>
+            Centro de gestión de la Feria Científica 2027.
+            Los módulos estarán disponibles de acuerdo con
+            los permisos asignados a cada usuario.
+          </p>
+
+        </section>
+
+        <section class="panel-grid">
+
+          <article class="panel-modulo">
+            <div class="modulo-icono">📁</div>
+
+            <h3>Proyectos</h3>
+
+            <p>
+              Consulta y organización de los proyectos
+              participantes y sus expedientes.
+            </p>
+
+            <div class="panel-placeholder">
+              Módulo pendiente de conexión
+            </div>
+          </article>
+
+          <article class="panel-modulo">
+            <div class="modulo-icono">📝</div>
+
+            <h3>Evaluaciones</h3>
+
+            <p>
+              Registro, revisión y envío de evaluaciones
+              mediante las rúbricas oficiales.
+            </p>
+
+            <div class="panel-placeholder">
+              Módulo pendiente de conexión
+            </div>
+          </article>
+
+          <article class="panel-modulo">
+            <div class="modulo-icono">📅</div>
+
+            <h3>Horarios</h3>
+
+            <p>
+              Consulta de horarios, estaciones, bloques
+              y programación de los evaluadores.
+            </p>
+
+            <div class="panel-placeholder">
+              Módulo pendiente de conexión
+            </div>
+          </article>
+
+          <article class="panel-modulo">
+            <div class="modulo-icono">👥</div>
+
+            <h3>Asistencia</h3>
+
+            <p>
+              Registro y consulta de asistencia
+              de los presentadores de los proyectos.
+            </p>
+
+            <div class="panel-placeholder">
+              Módulo pendiente de conexión
+            </div>
+          </article>
+
+          <article class="panel-modulo">
+            <div class="modulo-icono">⚙️</div>
+
+            <h3>Administración</h3>
+
+            <p>
+              Administración de usuarios, asignaciones,
+              rúbricas, autorizaciones y configuraciones.
+            </p>
+
+            <div class="panel-placeholder">
+              Módulo pendiente de conexión
+            </div>
+          </article>
+
+          <article class="panel-modulo">
+            <div class="modulo-icono">📊</div>
+
+            <h3>Resultados</h3>
+
+            <p>
+              Consulta de resultados, estadísticas
+              e informes de la jornada.
+            </p>
+
+            <div class="panel-placeholder">
+              Módulo pendiente de conexión
+            </div>
+          </article>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+
+  <script>
+    "use strict";
+
+    (function () {
+      const estado = document.getElementById("estadoPanel");
+      const cerrar = document.getElementById("cerrarSesion");
+
+      /*
+       * Esta comprobación provisional no constituye
+       * una protección de seguridad.
+       *
+       * El backend deberá validar la sesión y los permisos
+       * en cada solicitud.
+       */
+
+      const token = sessionStorage.getItem("EVAL_TOKEN");
+
+      if (!token) {
+        estado.textContent =
+          "No existe una sesión local. " +
+          "Dirígete a la pantalla de acceso.";
+
+        estado.className = "mensaje error";
+
+        setTimeout(function () {
+          window.location.replace("login.html");
+        }, 1500);
+      } else {
+        estado.textContent =
+          "Token local detectado. " +
+          "La validación real del servidor " +
+          "está pendiente de implementación.";
+
+        estado.className = "mensaje info";
+      }
+
+      cerrar.addEventListener("click", async function () {
+        const tokenActual =
+          sessionStorage.getItem("EVAL_TOKEN");
+
+        try {
+          if (tokenActual && window.EVAL_API) {
+            await window.EVAL_API.cerrarSesion(tokenActual);
+          }
+        } catch (error) {
+          console.error("Error al cerrar sesión:", error);
+        } finally {
+          sessionStorage.removeItem("EVAL_TOKEN");
+          window.location.replace("login.html");
+        }
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
