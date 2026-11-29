@@ -4,320 +4,107 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10243b">
-
-  <title>Feria Científica 2027 | Evaluación</title>
-
-  <meta
-    name="description"
-    content="Plataforma oficial de evaluación de la Feria Científica 2027 del Instituto Benigno Jiménez Garay."
-  >
-
+  <meta name="theme-color" content="#174ea6">
+  <meta name="description" content="Plataforma de evaluación de la Feria Científica 2027 del Instituto Benigno Jiménez Garay.">
+  <title>Feria Científica 2027 | IBJG</title>
+  <link rel="stylesheet" href="css/estilos.css">
   <style>
-    :root {
-      --azul: #10243b;
-      --azul-claro: #183b5b;
-      --fondo: #f3f6fa;
-      --blanco: #ffffff;
-      --texto: #253449;
-      --texto-secundario: #64748b;
-      --borde: #dce4ee;
-      --acento: #4b8df8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
+    .inicio-web {
       min-height: 100vh;
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--fondo);
-      color: var(--texto);
       display: flex;
       flex-direction: column;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f7fb;
+      color: #172337;
     }
-
-    header {
-      background: var(--azul);
-      color: var(--blanco);
-      padding: 22px 20px;
+    .inicio-header {
+      background: #102b50;
+      color: white;
+      padding: 22px;
+      text-align: center;
     }
-
-    .encabezado {
-      max-width: 1100px;
-      margin: auto;
-      display: flex;
-      align-items: center;
-      gap: 16px;
+    .inicio-header h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 38px);
     }
-
-    .logo {
-      width: 58px;
-      height: 58px;
-      border-radius: 14px;
-      background: rgba(255,255,255,0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      flex-shrink: 0;
+    .inicio-header p {
+      margin: 8px 0 0;
+      opacity: .9;
     }
-
-    .encabezado h1 {
-      font-size: 20px;
-      line-height: 1.4;
-    }
-
-    .encabezado p {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    main {
-      width: 100%;
-      max-width: 1100px;
-      margin: auto;
-      padding: 45px 20px;
+    .inicio-main {
       flex: 1;
-    }
-
-    .hero {
-      background: linear-gradient(135deg, var(--azul), var(--azul-claro));
-      color: white;
-      padding: 40px 28px;
-      border-radius: 22px;
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .hero .etiqueta {
-      display: inline-block;
-      padding: 7px 13px;
-      border-radius: 30px;
-      background: rgba(255,255,255,0.12);
-      font-size: 12px;
-      margin-bottom: 20px;
-    }
-
-    .hero h2 {
-      font-size: clamp(27px, 5vw, 42px);
-      line-height: 1.2;
-      margin-bottom: 16px;
-    }
-
-    .hero p {
-      color: #d8e5f4;
-      line-height: 1.7;
-      max-width: 700px;
-      margin: auto;
-      font-size: 15px;
-    }
-
-    .contenido {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 22px;
+      place-items: center;
+      padding: 30px 18px;
     }
-
-    .tarjeta {
-      background: var(--blanco);
-      border: 1px solid var(--borde);
-      border-radius: 18px;
-      padding: 28px;
-    }
-
-    .tarjeta h3 {
-      font-size: 19px;
-      margin-bottom: 13px;
-    }
-
-    .tarjeta p {
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--texto-secundario);
-    }
-
-    .icono {
-      font-size: 30px;
-      margin-bottom: 16px;
-    }
-
-    .estado {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 22px;
-      padding: 9px 13px;
-      border-radius: 30px;
-      background: #edf3fb;
-      color: #365a80;
-      font-size: 13px;
-    }
-
-    .punto {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #e3a33b;
-    }
-
-    .acceso {
-      grid-column: 1 / -1;
+    .inicio-card {
+      max-width: 760px;
+      width: 100%;
       text-align: center;
+      padding: clamp(24px, 5vw, 45px);
+      background: white;
+      border-radius: 20px;
+      border: 1px solid #dbe3ef;
+      box-shadow: 0 10px 30px rgba(20,40,80,.07);
     }
-
-    .boton {
+    .inicio-card h2 {
+      color: #174ea6;
+      font-size: clamp(22px, 4vw, 32px);
+    }
+    .inicio-card p {
+      line-height: 1.7;
+      color: #64748b;
+    }
+    .inicio-acceso {
       display: inline-block;
-      margin-top: 22px;
-      padding: 14px 24px;
-      border-radius: 12px;
-      background: var(--azul);
+      margin-top: 20px;
+      padding: 15px 24px;
+      background: #174ea6;
       color: white;
-      font-size: 15px;
-      font-weight: bold;
+      border-radius: 10px;
       text-decoration: none;
-      transition: background 0.2s;
+      font-weight: bold;
     }
-
-    .boton:hover {
-      background: var(--acento);
+    .inicio-acceso:hover {
+      background: #123d82;
     }
-
-    .nota {
-      margin-top: 15px;
-      font-size: 12px;
-      color: var(--texto-secundario);
-    }
-
-    footer {
-      background: var(--azul);
-      color: #cbd5e1;
+    .inicio-footer {
       text-align: center;
-      padding: 22px 18px;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    @media (max-width: 700px) {
-      .contenido {
-        grid-template-columns: 1fr;
-      }
-
-      .acceso {
-        grid-column: auto;
-      }
-
-      main {
-        padding: 28px 15px;
-      }
-
-      .hero {
-        padding: 32px 20px;
-      }
-
-      .encabezado h1 {
-        font-size: 17px;
-      }
+      padding: 20px;
+      color: #64748b;
+      font-size: 13px;
     }
   </style>
 </head>
+<body class="inicio-web">
 
-<body>
-
-  <header>
-    <div class="encabezado">
-      <div class="logo">🔬</div>
-
-      <div>
-        <h1>Feria Científica 2027</h1>
-        <p>Instituto Benigno Jiménez Garay</p>
-      </div>
-    </div>
+  <header class="inicio-header">
+    <h1>Feria Científica 2027</h1>
+    <p>Instituto Benigno Jiménez Garay</p>
   </header>
 
-  <main>
-
-    <section class="hero">
-      <span class="etiqueta">Sistema institucional de evaluación</span>
-
+  <main class="inicio-main">
+    <section class="inicio-card">
       <h2>Plataforma de Evaluación</h2>
 
       <p>
-        Sistema digital de gestión, organización y evaluación
-        de los proyectos participantes en la Feria Científica 2027.
+        Sistema de gestión, evaluación y seguimiento de los
+        proyectos participantes en la Feria Científica 2027.
       </p>
+
+      <p>
+        Acceso destinado al personal autorizado de evaluación
+        y administración.
+      </p>
+
+      <a class="inicio-acceso" href="login.html">
+        Acceder a la plataforma
+      </a>
     </section>
-
-    <section class="contenido">
-
-      <article class="tarjeta">
-        <div class="icono">📋</div>
-
-        <h3>Evaluación de proyectos</h3>
-
-        <p>
-          Acceso a expedientes asignados, rúbricas de evaluación,
-          horarios, registro de puntuaciones y envío de evaluaciones.
-        </p>
-
-        <div class="estado">
-          <span class="punto"></span>
-          Plataforma en construcción
-        </div>
-      </article>
-
-      <article class="tarjeta">
-        <div class="icono">📅</div>
-
-        <h3>Organización y horarios</h3>
-
-        <p>
-          Organización de evaluadores, distribución de proyectos,
-          coordinación de sesiones y programación de recorridos.
-        </p>
-
-        <div class="estado">
-          <span class="punto"></span>
-          Plataforma en construcción
-        </div>
-      </article>
-
-      <article class="tarjeta acceso">
-        <div class="icono">🔐</div>
-
-        <h3>Acceso institucional</h3>
-
-        <p>
-          El acceso será habilitado para los usuarios autorizados
-          mediante su cuenta de Google.
-        </p>
-
-        <a
-          class="boton"
-          href="#"
-          id="botonAcceso"
-          aria-disabled="true"
-        >
-          Acceso próximamente
-        </a>
-
-        <p class="nota">
-          El inicio de sesión aún no está habilitado.
-        </p>
-      </article>
-
-    </section>
-
   </main>
 
-  <footer>
-    <p>Instituto Benigno Jiménez Garay</p>
-    <p>Feria Científica 2027</p>
-    <p>Plataforma independiente de evaluación</p>
+  <footer class="inicio-footer">
+    Instituto Benigno Jiménez Garay · Feria Científica 2027
   </footer>
 
 </body>
